@@ -193,7 +193,7 @@ the recommended setup). Review and apply the preview. Setup merges user-scope ho
 | Harness | Reviewed routing configuration versions | Native activation after apply |
 | --- | --- | --- |
 | **Claude Code** (`--harness claude`) | **2.1.274–2.1.288** | Hooks are added to `~/.claude/settings.json`. Ensure hooks are enabled in `/hooks`, then start a fresh Claude Code session. |
-| **Codex** (`--harness codex`) | **0.146.0**, **0.159.0–0.159.1**, **0.160.0** | Hooks are added to `~/.codex/hooks.json`. Open `/hooks` in the Codex CLI; review, enable and trust the three Token Harness hooks: `UserPromptSubmit`, `SubagentStart`, `SubagentStop`. Start a fresh session and submit an ordinary prompt. |
+| **Codex** (`--harness codex`) | **0.146.0**, **0.159.0–0.159.1**, **0.160.0**, **0.179.0** | Hooks are added to `~/.codex/hooks.json`. Open `/hooks` in the Codex CLI; review, enable and trust the three Token Harness hooks: `UserPromptSubmit`, `SubagentStart`, `SubagentStop`. Start a fresh session and submit an ordinary prompt. |
 | **OpenCode, Hermes, Pi** | Automatic prompt routing is not implemented | Other optimizer integrations have their own support; there is no routing installation for these agents. |
 | **Other harnesses** | Automatic prompt routing is not implemented | Use the agent's own model/delegation controls. |
 

@@ -45,6 +45,7 @@ function outcome(request: ProcessRequest, stdout: string): ProcessOutcome {
 for (const [harness, version] of [
   ['codex', '0.146.0'],
   ['codex', '0.159.1'],
+  ['codex', '0.179.0'],
   ['claude', '2.1.285'],
 ] as const) {
   it(`applies a stored ${harness} ${version} routing plan without repeating selectors and rolls it back`, async () => {
@@ -54,11 +55,14 @@ for (const [harness, version] of [
     const project = join(root, 'project');
     const settingsDir = join(home, harness === 'codex' ? '.codex' : '.claude');
     const settings = join(settingsDir, harness === 'codex' ? 'hooks.json' : 'settings.json');
-    for (const path of [state, project, settingsDir]) mkdirSync(path, { recursive: true });
+    // Pin the fixture repository boundary even when the host temp directory lives inside a VCS root.
+    for (const path of [state, join(project, '.git'), settingsDir])
+      mkdirSync(path, { recursive: true });
     const original = JSON.stringify({
       theme: 'dark',
       hooks: {
         PreToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'user-linter' }] }],
+        UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'user-hook' }] }],
       },
     });
     writeFileSync(settings, original);
@@ -127,7 +131,12 @@ for (const [harness, version] of [
       assert.equal(applied.data?.outcome, 'committed');
       const document = JSON.parse(readFileSync(settings, 'utf8'));
       assert.deepEqual(document.hooks.PreToolUse, JSON.parse(original).hooks.PreToolUse);
-      for (const event of ['UserPromptSubmit', 'SubagentStart', 'SubagentStop'])
+      assert.deepEqual(
+        document.hooks.UserPromptSubmit[0],
+        JSON.parse(original).hooks.UserPromptSubmit[0],
+      );
+      assert.equal(document.hooks.UserPromptSubmit.length, 2);
+      for (const event of ['SubagentStart', 'SubagentStop'])
         assert.equal(document.hooks[event].length, 1);
       assert.equal(document.theme, 'dark');
       await invoke(['rollback', '--yes']);
