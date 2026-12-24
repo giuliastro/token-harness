@@ -121,6 +121,9 @@ The October 4 repair also admits exactly Codex 0.146.0: its tagged
 `timeout` and `additionalContextLimit`. A separate stored-plan apply/rollback fixture preserves
 brownfield hooks at that version. This source/configuration evidence does not prove live callbacks
 or admit adjacent releases. See `docs/spikes/codex-0.146-routing-contract.md`.
+The December 23 review also admits exactly Codex 0.179.0: the three tagged input/output contracts
+match 0.160.0 except for optional `workspace_roots` on `SubagentStop`, omitted with default
+handler configuration. See [the source review](../spikes/codex-0.179-routing-contract.md).
 These bounds describe the documented hook schema, never cross-platform runtime verification.
 Unknown/prerelease formats remain blocked with the installed version and an update action.
 Windows Claude uses shell form because native exec form cannot start npm `.cmd` shims.

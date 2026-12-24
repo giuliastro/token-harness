@@ -190,6 +190,7 @@ describe('automatic native prompt routing', () => {
   it('previews supported Windows patch versions while preserving existing user hooks', async () => {
     for (const [harness, version] of [
       ['codex', '0.159.1'],
+      ['codex', '0.179.0'],
       ['claude', '2.1.285'],
     ] as const) {
       const path =
@@ -398,6 +399,62 @@ describe('automatic native prompt routing', () => {
     assert.equal(rows[0]?.['type'], 'prompt-submit');
     assert.equal(rows[1]?.['agentType'], 'Explore');
     assert.equal(rows[1]?.['model'], null);
+  });
+
+  it('records Codex 0.179.0 hook payloads without retaining optional workspace roots', async () => {
+    const { fs, files } = memoryFs();
+    const now = new Date().toISOString();
+    const base = {
+      session_id: 'private-session-id',
+      turn_id: 'private-turn-id',
+      transcript_path: '/private/transcript.jsonl',
+      cwd: '/private/project',
+      model: 'private-root-model',
+      permission_mode: 'default',
+    };
+    const agent = { agent_id: 'private-agent-id', agent_type: 'explorer' };
+    const stop = {
+      ...base,
+      ...agent,
+      hook_event_name: 'SubagentStop',
+      agent_transcript_path: '/private/child.jsonl',
+      stop_hook_active: false,
+      last_assistant_message: 'private-child-result',
+    };
+    const events = [
+      ['prompt-submit', { ...base, hook_event_name: 'UserPromptSubmit', prompt: 'private-prompt' }],
+      ['subagent-start', { ...base, ...agent, hook_event_name: 'SubagentStart' }],
+      ['subagent-stop', stop],
+      ['subagent-stop', { ...stop, workspace_roots: ['/private/root'] }],
+    ] as const;
+    for (const [event, payload] of events) {
+      await recordNativePromptRoutingHook({
+        fs,
+        stateRoot: '/state',
+        harness: 'codex',
+        event,
+        projectId: 'p_test',
+        now,
+        hookInput: JSON.stringify(payload),
+      });
+    }
+    const eventFile = [...files.keys()].find((path) => path.endsWith('.jsonl'));
+    assert.ok(eventFile);
+    const content = new TextDecoder().decode(files.get(eventFile));
+    assert.doesNotMatch(content, /private|workspace_roots/);
+    const rows = content
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    assert.deepEqual(
+      rows.map((row) => row['type']),
+      events.map(([event]) => event),
+    );
+    assert.deepEqual(
+      rows.map((row) => row['agentType']),
+      [null, 'explorer', 'explorer', 'explorer'],
+    );
+    assert.ok(rows.every((row) => row['model'] === null));
   });
 
   it('shows configuration separately from callbacks and exposes owned disable state', async () => {
