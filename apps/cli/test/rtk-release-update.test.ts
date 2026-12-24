@@ -100,12 +100,12 @@ async function plan(installed: string, latest: string | null, withExecutable = t
 
 describe('direct RTK release planning', () => {
   it('targets the newest stable GitHub release beyond the reviewed version', async () => {
-    const { result, urls } = await plan('0.51.0', '1.4.0');
+    const { result, urls } = await plan('0.51.0', '1.5.0');
     assert.equal(result.verdict, 'upgradable');
-    assert.equal(result.availableVersion, '1.4.0');
-    assert.equal(result.plan?.target, '1.4.0');
-    assert.equal(result.plan?.asset.tag, 'v1.4.0');
-    assert.deepEqual(urls, [`${API}/latest`, `${API}/tags/v1.4.0`]);
+    assert.equal(result.availableVersion, '1.5.0');
+    assert.equal(result.plan?.target, '1.5.0');
+    assert.equal(result.plan?.asset.tag, 'v1.5.0');
+    assert.deepEqual(urls, [`${API}/latest`, `${API}/tags/v1.5.0`]);
   });
 
   it('reports current when the installed RTK is already the newest release', async () => {
@@ -117,13 +117,13 @@ describe('direct RTK release planning', () => {
 
   it('never targets below the reviewed version', async () => {
     const { result } = await plan('0.51.0', '0.50.0');
-    assert.equal(result.plan?.target, '1.3.0');
+    assert.equal(result.plan?.target, '1.4.0');
   });
 
   it('falls back to the reviewed version when the newest release cannot be read', async () => {
     const { result } = await plan('0.51.0', null);
     assert.equal(result.verdict, 'upgradable');
-    assert.equal(result.plan?.target, '1.3.0');
+    assert.equal(result.plan?.target, '1.4.0');
     assert.ok(result.diagnostics.some((entry) => entry.code === 'rtk-release-latest-unavailable'));
   });
 

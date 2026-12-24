@@ -6,9 +6,10 @@ layers for provider detection, provider package replacement and managed harness 
 
 ## Current upstream releases
 
-As reviewed on 2026-10-03, with RTK 1.0.1 re-checked on 2026-10-18, RTK 1.1.0 release changes reviewed on 2026-10-30, RTK 1.2.0 source changes reviewed on 2026-11-10, and RTK 1.2.1 and 1.3.0 source changes reviewed on 2026-11-30:
+As reviewed on 2026-10-03, with RTK 1.0.1 re-checked on 2026-10-18, RTK 1.1.0 release changes reviewed on 2026-10-30, RTK 1.2.0 source changes reviewed on 2026-11-10, RTK 1.2.1 and 1.3.0 source changes reviewed on 2026-11-30, and RTK 1.4.0 reviewed on 2026-12-23:
 
-- **RTK 1.3.0** (released 2026-11-30) is the latest source-reviewed package target. Its hook fixes pass `--` to `rtk rewrite` in every delegate, preserve excluded segments in swap chains, and match the binary name case-insensitively on Windows; all keep the Claude `hookSpecificOutput.updatedInput.command` and Codex rewrite response shapes. The tracking change measures recall output per invocation and adds an `invocation_id` column through a versioned migration; the `commands` columns imported by Token Harness remain present, and `RTK_DB_PATH` still selects the history database. The release publishes the exact Linux x64, Linux arm64, and Windows x64 asset names selected by Token Harness, each with a SHA-256 digest also present in `checksums.txt`. This is a source and release-metadata review, **not** a binary or live harness witness. No benchmark tuple, harness mutation row, or Windows/macOS runtime compatibility is claimed. See https://github.com/rtk-ai/rtk/releases/tag/v1.3.0 and https://github.com/rtk-ai/rtk/compare/v1.2.1...v1.3.0.
+- **RTK 1.4.0** (released 2026-12-16) is the latest reviewed package target. The upstream hook change adjusts the explanation for Claude hook-owned asks without changing the rewrite JSON fields; the guided init and file-mode changes do not affect managed hooks because Token Harness builds its own hook entries rather than calling `rtk init`. The tracking migration adds `parse_failures.project_path` and an index, not a change to the imported `commands` schema. The Linux x64, Linux arm64 and Windows x64 release asset names and SHA-256 digests match the published checksums. The Linux x64 binary verified `--version`, Claude and Codex rewrite JSON and the imported columns in the database selected by `RTK_DB_PATH` (see witness below). No live harness mutation, benchmark tuple or Windows/macOS runtime compatibility is claimed. See https://github.com/rtk-ai/rtk/releases/tag/v1.4.0 and https://github.com/rtk-ai/rtk/compare/v1.3.0...v1.4.0.
+- **RTK 1.3.0** (released 2026-11-30) is the previous source-reviewed package target. Its hook fixes pass `--` to `rtk rewrite` in every delegate, preserve excluded segments in swap chains, and match the binary name case-insensitively on Windows; all keep the Claude `hookSpecificOutput.updatedInput.command` and Codex rewrite response shapes. The tracking change measures recall output per invocation and adds an `invocation_id` column through a versioned migration; the `commands` columns imported by Token Harness remain present, and `RTK_DB_PATH` still selects the history database. The release publishes the exact Linux x64, Linux arm64, and Windows x64 asset names selected by Token Harness, each with a SHA-256 digest also present in `checksums.txt`. This is a source and release-metadata review, **not** a binary or live harness witness. No benchmark tuple, harness mutation row, or Windows/macOS runtime compatibility is claimed. See https://github.com/rtk-ai/rtk/releases/tag/v1.3.0 and https://github.com/rtk-ai/rtk/compare/v1.2.1...v1.3.0.
 - **RTK 1.2.1** (released 2026-11-19) is the previous source-reviewed package target. This bug-fix release keeps the Claude `hookSpecificOutput.updatedInput.command` response and the Codex rewrite response shape. Its hook changes verify integrity before fallback execution and preserve compound user hook entries; neither changes the hook entry Token Harness recognizes. The versioned tracking and recall schema migrations keep the `commands` columns the importer selects, and `RTK_DB_PATH` still selects the history database. The retention and timestamp fixes change which rows are pruned or classified, not the columns read by the importer. The release still publishes the exact Linux x64, Linux arm64, and Windows x64 asset names selected by Token Harness, each with a SHA-256 digest also present in `checksums.txt`. This is a source and release-metadata review, **not** a binary or live harness witness. No benchmark tuple, harness mutation row, or Windows/macOS runtime compatibility is claimed. See https://github.com/rtk-ai/rtk/releases/tag/v1.2.1 and https://github.com/rtk-ai/rtk/compare/v1.2.0...v1.2.1.
 - **RTK 1.2.0** (released 2026-11-08) is the previous source-reviewed package target. The upstream hook changes preserve the Claude `hookSpecificOutput.updatedInput.command` response and Codex rewrite response shape while changing command rewriting and Claude ask ownership. The `commands` history columns imported by Token Harness remain present; upstream's tracking changes adjust timing classification and command labels, not those columns. The official release still publishes the exact Linux x64, Linux arm64, and Windows x64 asset names selected by Token Harness, each with a SHA-256 digest. This is a source and release-metadata review, **not** a binary or live harness witness. No benchmark tuple, harness mutation row, or Windows/macOS runtime compatibility is claimed. See https://github.com/rtk-ai/rtk/releases/tag/v1.2.0 and https://github.com/rtk-ai/rtk/compare/v1.1.0...v1.2.0.
 - **RTK 1.1.0** (released 2026-10-25) is the previous runtime-exercised target. Its changes include opt-in fish shell rewriting, command hook background-check and integrity fixes, managed worktree guardrails, and unrelated analytics/command filtering fixes. A Linux x64 binary and hook JSON witness were exercised as described below. This does **not** claim a historical benchmark tuple, a validated harness mutation row, or native Windows/macOS runtime compatibility. See https://github.com/rtk-ai/rtk/releases/tag/v1.1.0.
@@ -36,6 +37,17 @@ As reviewed on 2026-10-03, with RTK 1.0.1 re-checked on 2026-10-18, RTK 1.1.0 re
   recordings cover Codex 0.152.1/0.153.0 and Claude Code 2.1.269 with mcptoon 0.7.10. Version
   0.1.26 supports installation through an already-present pipx or uv; these package paths do not
   imply new live compatibility recordings or successful selection evidence.
+
+### RTK 1.4.0 Linux runtime witness (2026-12-23)
+
+The official `rtk-x86_64-unknown-linux-musl.tar.gz` matched SHA-256
+`de84bd34266d0bcf78b7a33c94e603611ad29df3eacf8cc24cec411466d141c9`. The binary was
+extracted into a temporary directory, not installed. `rtk --version` returned `rtk 1.4.0`. In an
+isolated `HOME` and `RTK_DB_PATH`, both Claude and Codex `PreToolUse` Bash payloads for
+`git status` produced `hookSpecificOutput.updatedInput.command = "rtk git status"`; Codex
+also returned `permissionDecision = "allow"`. Running RTK with the isolated database created
+the `commands` table with all imported columns. These are direct binary contract checks, not
+a live agent or harness-integration witness.
 
 ### RTK 1.1.0 Linux runtime witness (2026-10-30)
 
@@ -70,7 +82,7 @@ containment boundary and covers the reviewed artifacts.
 For **RTK**, there is currently no equivalent machine-readable capability contract. Token Harness
 therefore promotes explicitly reviewed releases beyond the historical live fixture ceiling, and a
 newer release is still treated as compatible while it runs and exposes the assignable hook surface.
-RTK 1.1.0 remains the latest runtime-exercised release for the Claude Code and Codex hook
+RTK 1.4.0 is the latest runtime-exercised release for the Claude Code and Codex hook
 contracts; RTK 1.2.1 and 1.3.0 are source-reviewed for the same response shapes. The adapter
 recognizes Codex hooks on RTK 0.50.0 and later; the historical Windows mutation fixture and the
 Linux RTK/HarnessTrim chain fixture remain separately scoped evidence.
@@ -119,7 +131,7 @@ The v-prefixed WinGet query/update path has been validated on a real Windows mac
 The historical Windows exercise observed WinGet at **v0.48.0**. The updater queries current channel
 state rather than assuming that catalog observation remains current. On 2026-10-18 WinGet still
 listed v0.50.0 while upstream had published 1.0.1. The update target is RTK's newest stable GitHub
-release, never below the reviewed **1.3.0**; on native Windows, when WinGet lags that target, Token
+release, never below the reviewed **1.4.0**; on native Windows, when WinGet lags that target, Token
 Harness uses the exact official GitHub release asset `rtk-x86_64-pc-windows-msvc.zip` instead of
 pretending the stale package catalog is current.
 
